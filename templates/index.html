@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>💳 Fraud Detection System</title>
+
+  <link rel="stylesheet" href="/static/styles.css">
+  <!-- Chart.js (for nicer client-side charts) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+  <!-- expose metrics to client-side JS -->
+  <script>
+    window.metrics = {{ metrics|tojson }};
+  </script>
+
+  <script src="/static/script.js" defer></script>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+</head>
+<body class="dark sharp">
+  <!-- Landing / Hero -->
+  <section class="hero card" style="display:flex;align-items:center;gap:20px;max-width:900px;margin:30px auto;">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <div style="width:64px;height:64px;background:#273c75;color:#fff;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:28px;">
+        🔰
+      </div>
+      <div>
+        <div style="font-weight:700;font-size:18px;">Fraud Detection ML</div>
+        <h1 style="margin:6px 0 2px 0;">Advanced Fraud Detection System</h1>
+        <p style="margin:0;color:#555;">Powered by Machine Learning - Detect fraudulent transactions in real-time</p>
+      </div>
+    </div>
+    <div style="margin-left:auto;">
+      <a href="#fraud-detection" class="btn" style="text-decoration:none;">
+        <button style="background:#273c75;color:white;padding:12px 18px;border-radius:8px;border:none;cursor:pointer;">Start Detection</button>
+      </a>
+    </div>
+  </section>
+
+  <header>
+    <h1>💳 Fraud Detection Dashboard</h1>
+    <nav>
+      <a href="#overview">Overview</a>
+      <a href="#analysis">Analysis</a>
+      <a href="#models">Models</a>
+      <a href="#fraud-detection">Fraud Detection</a>
+    </nav>
+  </header>
+
+  <!-- Data Overview card -->
+  <section id="overview" class="card">
+    <h2>Data Overview</h2>
+    <p>Comprehensive analysis of transaction data and patterns</p>
+
+    <h3>Best Performing Model</h3>
+    <p><b>Best Performing Model</b>: Gradient Boosting Model</p>
+
+    <div style="display:flex;gap:20px;flex-wrap:wrap;">
+      <div style="flex:1;min-width:220px;">
+        <p><b>Accuracy</b>: {{ metrics.get('gradient_boost', {}).get('accuracy', 'N/A') }}</p>
+        <p><b>Precision</b>: {{ metrics.get('gradient_boost', {}).get('precision', 'N/A') }}</p>
+        <p><b>Recall</b>: {{ metrics.get('gradient_boost', {}).get('recall', 'N/A') }}</p>
+        <p><b>F1 Score</b>: {{ metrics.get('gradient_boost', {}).get('f1', 'N/A') }}</p>
+      </div>
+
+      <div style="flex:1;min-width:260px;">
+        <p><b>Model Accuracy Comparison</b></p>
+        {% set l_acc = metrics.get('logistic_regression', {}).get('accuracy', 0) %}
+        {% set r_acc = metrics.get('random_forest', {}).get('accuracy', 0) %}
+        {% set g_acc = metrics.get('gradient_boost', {}).get('accuracy', 0) %}
+        <canvas id="modelComparisonChart" width="400" height="260" aria-label="Model accuracy comparison"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- Model Performance card -->
+  <section id="models" class="card">
+    <h2>Model Performance</h2>
+    <p>Classification reports and performance metrics for all trained models</p>
+
+    <div class="models-grid">
+      <!-- Logistic -->
+      <div class="model-card">
+        <div class="model-card-header">
+          <div class="model-name">Logistic Regression</div>
+          <div class="model-note">Baseline</div>
+        </div>
+
+        <div class="metrics">
+          <div class="metric-row">
+            <div class="metric-label">Accuracy</div>
+            <div class="metric-bar">
+              <div class="metric-fill" style="width: {{ metrics.get('logistic_regression', {}).get('accuracy', 0) }}%;"></div>
+            </div>
+            <div class="metric-value">{{ metrics.get('logistic_regression', {}).get('accuracy', 'N/A') }}%</div>
+          </div>
+
+          <div class="metric-row">
+            <div class="metric-label">Precision</div>
+            <div class="metric-bar">
+              <div class="metric-fill" style="width: {{ metrics.get('logistic_regression', {}).get('precision', 0) }}%;"></div>
+            </div>
+            <div class="metric-value">{{ metrics.get('logistic_regression', {}).get('precision', 'N/A') }}%</div>
+          </div>
+
+          <div class="metric-row">
+            <div class="metric-label">Recall</div>
+            <div class="metric-bar">
+              <div class="metric-fill" style="width: {{ metrics.get('logistic_regression', {}).get('recall', 0) }}%;"></div>
+            </div>
+            <div class="metric-value">{{ metrics.get('logistic_regression', {}).get('recall', 'N/A') }}%</div>
+          </div>
+
+          <div class="metric-row">
+            <div class="metric-label">F1</div>
+            <div class="metric-bar">
+              <div class="metric-fill" style="width: {{ metrics.get('logistic_regression', {}).get('f1', 0) }}%;"></div>
+            </div>
+            <div class="metric-value">{{ metrics.get('logistic_regression', {}).get('f1', 'N/A') }}%</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Random Forest -->
+      <div class="model-card">
+        <div class="model-card-header">
+          <div class="model-name">Random Forest</div>
+          <div class="model-note">Ensemble</div>
+        </div>
+
+        <div class="metrics">
+          <div class="metric-row">
+            <div class="metric-label">Accuracy</div>
+            <div class="metric-bar">
+              <div class="metric-fill rf" style="width: {{ metrics.get('random_forest', {}).get('accuracy', 0) }}%;"></div>
+            </div>
+            <div class="metric-value">{{ metrics.get('random_forest', {}).get('accuracy', 'N/A') }}%</div>
+          </div>
+
+          <div class="metric-row">
+            <div class="metric-label">Precision</div>
+            <div class="metric-bar">
+              <div class="metric-fill rf" style="width: {{ metrics.get('random_forest', {}).get('precision', 0) }}%;"></div>
+            </div>
+            <div class="metric-value">{{ metrics.get('random_forest', {}).get('precision', 'N/A') }}%</div>
+          </div>
+
+          <div class="metric-row">
+            <div class="metric-label">Recall</div>
+            <div class="metric-bar">
+              <div class="metric-fill rf" style="width: {{ metrics.get('random_forest', {}).get('recall', 0) }}%;"></div>
+            </div>
+            <div class="metric-value">{{ metrics.get('random_forest', {}).get('recall', 'N/A') }}%</div>
+          </div>
+
+          <div class="metric-row">
+            <div class="metric-label">F1</div>
+            <div class="metric-bar">
+              <div class="metric-fill rf" style="width: {{ metrics.get('random_forest', {}).get('f1', 0) }}%;"></div>
+            </div>
+            <div class="metric-value">{{ metrics.get('random_forest', {}).get('f1', 'N/A') }}%</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gradient Boost -->
+      <div class="model-card highlight">
+        <div class="model-card-header">
+          <div class="model-name">Gradient Boosting <span class="in-prod">In Production</span></div>
+          <div class="model-note">Best performing</div>
+        </div>
+
+        <div class="metrics">
+          <div class="metric-row">
+            <div class="metric-label">Accuracy</div>
+            <div class="metric-bar">
+              <div class="metric-fill gb" style="width: {{ metrics.get('gradient_boost', {}).get('accuracy', 0) }}%;"></div>
+            </div>
+            <div class="metric-value">{{ metrics.get('gradient_boost', {}).get('accuracy', 'N/A') }}%</div>
+          </div>
+
+          <div class="metric-row">
+            <div class="metric-label">Precision</div>
+            <div class="metric-bar">
+              <div class="metric-fill gb" style="width: {{ metrics.get('gradient_boost', {}).get('precision', 0) }}%;"></div>
+            </div>
+            <div class="metric-value">{{ metrics.get('gradient_boost', {}).get('precision', 'N/A') }}%</div>
+          </div>
+
+          <div class="metric-row">
+            <div class="metric-label">Recall</div>
+            <div class="metric-bar">
+              <div class="metric-fill gb" style="width: {{ metrics.get('gradient_boost', {}).get('recall', 0) }}%;"></div>
+            </div>
+            <div class="metric-value">{{ metrics.get('gradient_boost', {}).get('recall', 'N/A') }}%</div>
+          </div>
+
+          <div class="metric-row">
+            <div class="metric-label">F1</div>
+            <div class="metric-bar">
+              <div class="metric-fill gb" style="width: {{ metrics.get('gradient_boost', {}).get('f1', 0) }}%;"></div>
+            </div>
+            <div class="metric-value">{{ metrics.get('gradient_boost', {}).get('f1', 'N/A') }}%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h3><b>Detailed Comparison</b></h3>
+    <table class="comparison-table">
+      <thead>
+        <tr><th>Model</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Logistic Regression</td><td>{{ metrics.get('logistic_regression', {}).get('accuracy', 'N/A') }}%</td><td>{{ metrics.get('logistic_regression', {}).get('precision', 'N/A') }}%</td><td>{{ metrics.get('logistic_regression', {}).get('recall', 'N/A') }}%</td><td>{{ metrics.get('logistic_regression', {}).get('f1', 'N/A') }}%</td></tr>
+        <tr><td>Random Forest</td><td>{{ metrics.get('random_forest', {}).get('accuracy', 'N/A') }}%</td><td>{{ metrics.get('random_forest', {}).get('precision', 'N/A') }}%</td><td>{{ metrics.get('random_forest', {}).get('recall', 'N/A') }}%</td><td>{{ metrics.get('random_forest', {}).get('f1', 'N/A') }}%</td></tr>
+        <tr><td>Gradient Boosting</td><td>{{ metrics.get('gradient_boost', {}).get('accuracy', 'N/A') }}%</td><td>{{ metrics.get('gradient_boost', {}).get('precision', 'N/A') }}%</td><td>{{ metrics.get('gradient_boost', {}).get('recall', 'N/A') }}%</td><td>{{ metrics.get('gradient_boost', {}).get('f1', 'N/A') }}%</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- Real-time Detection (existing form) -->
+  <section id="fraud-detection" class="card">
+    <h2>Real-Time Fraud Detection</h2>
+    <p><b>Analyze transactions using our Gradient Boosting ML model</b></p>
+
+    <form id="fraudForm" method="post" action="/analyze">
+      <label>Transaction Type:</label>
+      <select name="transaction_type" required>
+        <option value="PAYMENT">PAYMENT</option>
+        <option value="TRANSFER">TRANSFER</option>
+        <option value="CASH_IN">CASH_IN</option>
+        <option value="CASH_OUT">CASH_OUT</option>
+        <option value="DEBIT">DEBIT</option>
+      </select>
+
+      <label>Amount:</label>
+      <input type="number" name="amount" step="0.01" min="0" max="9000000" inputmode="numeric" required>
+
+      <label>Origin Old Balance:</label>
+      <input type="number" name="origin_old" step="0.01" min="0" inputmode="numeric" required>
+
+      <label>Origin New Balance:</label>
+      <input type="number" name="origin_new" step="0.01" min="0" inputmode="numeric" required>
+
+      <label>Destination Old Balance:</label>
+      <input type="number" name="dest_old" step="0.01" min="0" inputmode="numeric" required>
+
+      <label>Destination New Balance:</label>
+      <input type="number" name="dest_new" step="0.01" min="0" inputmode="numeric" required>
+
+      <label>Step (Time):</label>
+      <input type="number" name="step" min="0" inputmode="numeric" required>
+
+      <button type="submit">Analyze Transaction</button>
+    </form>
+
+    <div id="resultBox"></div>
+  </section>
+
+  <footer>
+    <p>© 2025 Fraud Detection System | Activity 6</p>
+  </footer>
+</body>
+</html>

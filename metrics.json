@@ -1,0 +1,27 @@
+{
+  "logistic_regression": {
+    "accuracy": 96.02,
+    "precision": 1.00,
+    "recall": 0.96,
+    "f1": 0.98
+  },
+  "random_forest": {
+    "accuracy": 98.44,
+    "precision": 1.00,
+    "recall": 0.98,
+    "f1": 0.99
+  },
+  "gradient_boost": {
+    "accuracy": 98.90,
+    "precision": 1.00,
+    "recall": 0.99,
+    "f1": 0.99
+  },
+  "fraud_by_type": {
+    "TRANSFER": 40,
+    "PAYMENT": 30,
+    "CASH_OUT": 20,
+    "CASH_IN": 5,
+    "DEBIT": 5
+  }
+}
